@@ -1,165 +1,147 @@
+// signup and login forms validation script
+const form = document.getElementById('form');
+const firstnameInput = document.getElementById('firstname-input');
+const emailInput = document.getElementById('email-input');
+const passwordInput = document.getElementById('password-input');
+const repeatPasswordInput = document.getElementById('repeat-password-input');
+const errorMessage = document.getElementById('error-message');
 
-let cart = [
-    {
-        id: 1,
-        name: "Classic T-Shirt",
-        price: 350,
-        image: "img/product1.jpeg",
-        quantity: 1
-    },
-    {
-        id: 2,
-        name: "Casual Shoes",
-        price: 750,
-        image: "img/product2.jpeg",
-        quantity: 2
+form.addEventListener('submit', (e) => {
+
+    let errors = [];
+
+    if(firstnameInput){
+
+        errors = getSignupFormErrors(
+            firstnameInput.value,
+            emailInput.value,
+            passwordInput.value,
+            repeatPasswordInput.value
+        );
+
+        if(errors.length === 0){
+
+           if(errors.length === 0){
+
+            let savedEmail = localStorage.getItem('email');
+
+           if(emailInput.value === savedEmail){
+
+              errors.push("Email already exists!");
+                 emailInput.parentElement.classList.add('incorrect');
+
     }
-];
+    else{
 
-let discountRate = 0;
+        localStorage.setItem('firstname', firstnameInput.value);
+        localStorage.setItem('email', emailInput.value);
+        localStorage.setItem('password', passwordInput.value);
 
-const cartItems = document.getElementById("cart-items");
-const subtotalElement = document.getElementById("subtotal");
-const shippingElement = document.getElementById("shipping");
-const discountElement = document.getElementById("discount");
-const totalElement = document.getElementById("total");
-const itemsCount = document.getElementById("items-count");
-const emptyCart = document.getElementById("empty-cart");
-const cartLayout = document.querySelector(".cart-layout");
-const clearCartBtn = document.getElementById("clear-cart");
-const couponInput = document.getElementById("coupon");
-const applyCouponBtn = document.getElementById("apply-coupon");
-const couponMessage = document.getElementById("coupon-message");
-const checkoutBtn = document.getElementById("checkout-btn");
+        alert("Account created successfully!");
 
-function displayCart() {
-    cartItems.innerHTML = "";
-
-    if (cart.length === 0) {
-        cartLayout.style.display = "none";
-        emptyCart.style.display = "block";
-        updateSummary();
-        return;
     }
-
-    cartLayout.style.display = "grid";
-    emptyCart.style.display = "none";
-
-    cart.forEach(function(product) {
-        const productTotal = product.price * product.quantity;
-
-        const item = document.createElement("div");
-
-        item.className = "cart-item";
-
-        item.innerHTML = `
-            <div class="product-info">
-                <img src="${product.image}" alt="${product.name}">
-                <div class="product-details">
-                    <h3>${product.name}</h3>
-                    <button class="remove-btn" onclick="removeProduct(${product.id})">
-                        Remove
-                    </button>
-                </div>
-            </div>
-
-            <div class="product-price">
-                ${product.price} EGP
-            </div>
-
-            <div class="quantity-control">
-                <button onclick="changeQuantity(${product.id}, -1)">-</button>
-                <span>${product.quantity}</span>
-                <button onclick="changeQuantity(${product.id}, 1)">+</button>
-            </div>
-
-            <div class="product-total">
-                ${productTotal} EGP
-            </div>
-        `;
-
-        cartItems.appendChild(item);
-    });
-
-    updateSummary();
 }
 
-function changeQuantity(id, change) {
-    const product = cart.find(function(item) {
-        return item.id === id;
-    });
+            
+        }
 
-    if (product) {
-        product.quantity += change;
+    }
+    else{
 
-        if (product.quantity <= 0) {
-            removeProduct(id);
-            return;
+        errors = getloginFormErrors(
+            emailInput.value,
+            passwordInput.value
+        );
+
+        if(errors.length === 0){
+
+            let savedEmail = localStorage.getItem('email');
+            let savedPassword = localStorage.getItem('password');
+
+            if(emailInput.value !== savedEmail || passwordInput.value !== savedPassword){
+                errors.push("Invalid email or password");
+            }
+            
         }
     }
 
-    displayCart();
-}
+    if(errors.length > 0){
+        e.preventDefault();
+        errorMessage.textContent = errors.join(", ");
+    }
+})
 
-function removeProduct(id) {
-    cart = cart.filter(function(product) {
-        return product.id !== id;
-    });
+function getSignupFormErrors(firstname,email,password,repeatPassword){
 
-    displayCart();
-}
+    let errors = [];
 
-clearCartBtn.addEventListener("click", function() {
-    cart = [];
-    discountRate = 0;
-    couponInput.value = "";
-    couponMessage.textContent = "";
-    displayCart();
-});
-
-function updateSummary() {
-    let subtotal = 0;
-    let count = 0;
-
-    cart.forEach(function(product) {
-        subtotal += product.price * product.quantity;
-        count += product.quantity;
-    });
-
-    const shipping = subtotal > 0 ? 50 : 0;
-    const discount = subtotal * discountRate;
-    const total = subtotal + shipping - discount;
-
-    subtotalElement.textContent = subtotal + " EGP";
-    shippingElement.textContent = shipping + " EGP";
-    discountElement.textContent = discount + " EGP";
-    totalElement.textContent = total + " EGP";
-    itemsCount.textContent = count + " Items";
-}
-
-applyCouponBtn.addEventListener("click", function() {
-    const code = couponInput.value.trim().toUpperCase();
-
-    if (code === "SHOP10") {
-        discountRate = 0.10;
-        couponMessage.textContent = "Coupon applied! 10% discount.";
-        couponMessage.style.color = "#088178";
-    } else {
-        discountRate = 0;
-        couponMessage.textContent = "Invalid coupon code.";
-        couponMessage.style.color = "#c34d4d";
+    if(firstname === ""){
+        errors.push("Firstname is required");
+        firstnameInput.parentElement.classList.add('incorrect');
     }
 
-    updateSummary();
-});
-
-checkoutBtn.addEventListener("click", function() {
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
+    if(email === ""){
+        errors.push("Email is required");
+        emailInput.parentElement.classList.add('incorrect');
     }
 
-    alert("Your order is ready for checkout!");
-});
+    if(password === ""){
+        errors.push("Password is required");
+        passwordInput.parentElement.classList.add('incorrect');
+    }
 
-displayCart();
+    if(repeatPassword === ""){
+        errors.push("Please repeat your password");
+        repeatPasswordInput.parentElement.classList.add('incorrect');
+    }
+
+    if(password.length < 8 && password !== ""){
+        errors.push("Password must be at least 8 characters long");
+        passwordInput.parentElement.classList.add('incorrect');
+    }
+
+    if(password !== repeatPassword && repeatPassword !== ""){
+        errors.push("Passwords do not match");
+        passwordInput.parentElement.classList.add("incorrect");
+        repeatPasswordInput.parentElement.classList.add("incorrect");
+    }
+
+    return errors;
+}
+
+function getloginFormErrors(email,password){
+
+    let errors = [];
+
+    if(email === ""){
+        errors.push("Email is required");
+        emailInput.parentElement.classList.add('incorrect');
+    }
+
+    if(password === ""){
+        errors.push("Password is required");
+        passwordInput.parentElement.classList.add('incorrect');
+    }
+
+    return errors;
+}
+
+const allinput = [
+    firstnameInput,
+    emailInput,
+    passwordInput,
+    repeatPasswordInput
+].filter(input => input !== null);
+
+allinput.forEach(input => {
+
+    input.addEventListener('input', () => {
+
+        if(input.parentElement.classList.contains("incorrect")){
+            input.parentElement.classList.remove("incorrect");
+            errorMessage.innerText = '';
+        }
+
+    })
+
+})
